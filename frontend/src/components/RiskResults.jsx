@@ -84,14 +84,8 @@ export default function RiskResults({ prediction, patientData, t = TRANSLATIONS.
   const config = riskColorConfig[risk_status] || riskColorConfig.MEDIUM;
   const RiskIcon = config.icon;
 
-  // ── Modern Clinical PDF Report Generator ──
+  // ── Modern Clinical PDF Report Generator (Popup-Free via Hidden Iframe) ──
   const handleDownloadPDF = () => {
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      alert('Please allow popups to download the printable PDF report.');
-      return;
-    }
-
     const patientName = patientData?.PatientName || 'Unnamed Patient';
     const patientID = patientData?.PatientID || 'N/A';
     const reportDate = new Date(timestamp || Date.now()).toLocaleString();
@@ -217,11 +211,29 @@ export default function RiskResults({ prediction, patientData, t = TRANSLATIONS.
       </html>
     `;
 
-    printWindow.document.open();
-    printWindow.document.write(htmlContent);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => { printWindow.print(); }, 400);
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(htmlContent);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe);
+        }
+      }, 1500);
+    }, 350);
   };
 
   return (
