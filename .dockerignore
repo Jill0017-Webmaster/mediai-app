@@ -1,0 +1,8 @@
+frontend/
+__pycache__/
+*.pyc
+*.log
+.git/
+.DS_Store
+patients_history.db
+patient_readmission_data.csv
